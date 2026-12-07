@@ -1,0 +1,110 @@
+# Architecture contract for the deterministic many-group host.
+schema = 2
+adapters = ["rust"]
+
+[repository]
+roots = ["."]
+exclude = ["target/**"]
+workspace_members = "exact"
+nested_git = "deny"
+submodules = "deny"
+symlinks = "inside"
+
+[dependencies]
+mode = "locked"
+unassigned_packages = "deny"
+cycles = "deny"
+
+[source.rust]
+module_docs = "required"
+facades = "declarative"
+entrypoints = "declarative"
+tests = "sibling"
+
+[[source.rust.item_macros]]
+path = "src/managed/error.rs"
+name = "debug_display"
+reason = "The reviewed expansion implements Display and Error for managed errors."
+
+[source.rust.hygiene]
+unsafe = "deny"
+lint_suppressions = "reasoned"
+deny_methods = ["unwrap"]
+deny_macros = ["todo", "unimplemented", "dbg"]
+
+[source.rust.size.facade]
+target = 100
+hard = 225
+
+[source.rust.size.implementation]
+target = 300
+hard = 1000
+
+[source.rust.size.test]
+target = 400
+hard = 1500
+
+[source.rust.size.auxiliary]
+target = 600
+hard = 1500
+
+[[layer]]
+name = "multiraft"
+packages = ["rafter-multiraft"]
+may_depend_on = []
+reason = "The many-group host schedules caller-owned Raft groups through the app and runtime contracts."
+
+[layer.dependencies]
+external = "locked"
+
+[[dependency]]
+name = "multiraft-runtime-boundary"
+from = "rafter-multiraft"
+deny = [
+  "rafter",
+  "rafter-runtime",
+  "rafter-storage",
+  "rafter-service",
+  "rafter-codec",
+  "rafter-transport-tls",
+]
+kinds = ["normal", "build"]
+reachability = "direct"
+reason = "Production uses the application and runtime contracts. Tests may use the kernel, concrete runtime, and stores."
+
+[[scope]]
+name = "multiraft-io-free"
+include = ["src/**"]
+reason = "The many-group host schedules deterministically and leaves sockets, clocks, and disks with its embedder."
+
+[scope.symbols]
+deny = [
+  "std::fs",
+  "std::net",
+  "std::io",
+  "std::process",
+  "std::thread",
+  "std::time",
+  "std::env",
+  "tokio",
+]
+
+[[ratchet]]
+rule = "rust.file-size"
+target = "src/host/tests.rs"
+reason = "Inherited host scenario suite held at its current size."
+
+[[ratchet]]
+rule = "rust.file-size"
+target = "src/typed/tests.rs"
+reason = "Inherited typed-host scenario suite held at its current size."
+
+[[ratchet]]
+rule = "rust.file-size"
+target = "tests/audit_adversarial.rs"
+reason = "Inherited adversarial scenario suite held at its current size."
+
+[[ratchet]]
+rule = "rust.file-size"
+target = "tests/managed_scheduler.rs"
+reason = "Inherited scheduler scenario suite held at its current size."

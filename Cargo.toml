@@ -1,0 +1,28 @@
+[package]
+name = "rafter-multiraft"
+version = "0.0.2-alpha.1"
+edition = "2021"
+rust-version = "1.88"
+license = "Apache-2.0"
+description = "Manual and bounded managed many-group hosting for Rafter."
+repository = "https://github.com/zraftz/rafter-multiraft"
+readme = "README.md"
+keywords = ["raft", "consensus", "multiraft", "sharding", "replication"]
+categories = ["algorithms", "concurrency", "database-implementations"]
+
+[dependencies]
+rafter-app = { git = "https://github.com/zraftz/rafter-app.git", rev = "8025da8dddef2eb8e4388b12e41d5e0bbadd9495" }
+rafter-runtime-api = { git = "https://github.com/zraftz/rafter-runtime.git", rev = "21c1e85e47a8fc288365c5e0c475ee16daa73d17" }
+
+[dev-dependencies]
+rafter = { git = "https://github.com/zraftz/rafter.git", rev = "e6aa7588d1c2570b13a7a555ca9e86292d2909d0" }
+rafter-runtime = { git = "https://github.com/zraftz/rafter-runtime.git", rev = "21c1e85e47a8fc288365c5e0c475ee16daa73d17" }
+rafter-storage = { git = "https://github.com/zraftz/rafter-runtime.git", rev = "21c1e85e47a8fc288365c5e0c475ee16daa73d17" }
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+all = "warn"
+pedantic = "warn"
