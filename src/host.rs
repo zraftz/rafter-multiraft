@@ -9,7 +9,7 @@ use crate::{
     error::{MultiRaftError, OpenGroupRejected},
     metrics::MultiRaftMetrics,
     pass::{GroupOutcome, TickPass},
-    validate,
+    validate, FailedStepEffects,
 };
 
 /// Manual host for many Raft groups in one process.
@@ -114,11 +114,10 @@ where
 
     /// Retires `group_id`, returning its driver.
     ///
-    /// The driver is returned rather than dropped so a caller can drain it —
-    /// step it to quiescence, read its final metrics, close what it owns —
-    /// after the host has stopped scheduling it. Retiring is how a group that
-    /// can no longer make progress stops consuming a scheduling opportunity in
-    /// every later [`MultiRaftHost::tick_all`].
+    /// The returned driver owns any retained effects. Retrieve them through
+    /// [`GroupDriver::drain_failed_step_effects`] after the host has stopped
+    /// scheduling the group. To have the host validate membership event
+    /// identity, drain through [`Self::drain_failed_step_effects`] before removal.
     ///
     /// Idempotent: retiring a key that is not open returns `None`.
     ///
@@ -139,7 +138,35 @@ where
         self.groups.remove(group_id)
     }
 
+    /// Drains the retained effects of a failed step for an open group.
+    ///
+    /// Call this after a driver error from [`Self::step_group`] or
+    /// [`Self::tick_all`] before stepping that group again.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`MultiRaftError::UnknownGroup`] for a group that is not open,
+    /// or a report error for a retained membership event the host cannot
+    /// associate with that group.
+    pub fn drain_failed_step_effects(
+        &mut self,
+        group_id: &G,
+    ) -> Result<FailedStepEffects<G, Vec<u8>>, MultiRaftError<G>> {
+        let driver = self
+            .groups
+            .get_mut(group_id)
+            .ok_or_else(|| MultiRaftError::UnknownGroup {
+                group_id: group_id.clone(),
+            })?;
+        let effects = driver.drain_failed_step_effects();
+        validate::membership_events_group(group_id, &effects.membership_events)?;
+        Ok(effects)
+    }
+
     /// Steps one group by explicit group identity.
+    ///
+    /// After a driver error, use
+    /// [`Self::drain_failed_step_effects`] to collect retained effects.
     ///
     /// # Errors
     ///
@@ -190,13 +217,10 @@ where
     /// group did. A failing group consumes its own opportunity and nobody
     /// else's: it neither ends the pass nor deprives a later key of its tick,
     /// and — the reason this returns a pass rather than a `Result` — it does
-    /// not take an earlier group's report down with it. A report's `applied`
-    /// list is the only proof a write took effect and nothing re-emits it, so
-    /// a pass that dropped the reports it had already collected would lose
-    /// committed writes with no recovery path.
+    /// not discard an earlier group's report.
     ///
-    /// Failures are per group, in [`TickPass::failures`]. There is no
-    /// pass-level error.
+    /// Failures are per group, in [`TickPass::failures`]. After a driver
+    /// error, collect retained effects with [`Self::drain_failed_step_effects`].
     pub fn tick_all(&mut self) -> TickPass<G, Vec<u8>> {
         let group_ids = self.groups.keys().cloned().collect::<Vec<_>>();
         let outcomes = group_ids

@@ -71,9 +71,7 @@ where
     for event in &report.snapshot_events {
         snapshot_event_group(expected, event)?;
     }
-    for event in &report.membership_events {
-        membership_event_group(expected, event)?;
-    }
+    membership_events_group(expected, &report.membership_events)?;
     if let Some(metrics) = &report.metrics {
         field_group(expected, "metrics", &metrics.group_id)?;
     }
@@ -118,7 +116,19 @@ where
     field_group(expected, "snapshot_events", actual)
 }
 
-pub(crate) fn membership_event_group<G>(
+pub(crate) fn membership_events_group<G>(
+    expected: &G,
+    events: &[MembershipEvent<G>],
+) -> Result<(), MultiRaftError<G>>
+where
+    G: Clone + PartialEq,
+{
+    events
+        .iter()
+        .try_for_each(|event| membership_event_group(expected, event))
+}
+
+fn membership_event_group<G>(
     expected: &G,
     event: &MembershipEvent<G>,
 ) -> Result<(), MultiRaftError<G>>

@@ -8,6 +8,8 @@ use rafter_app::{
     metrics::RaftGroupMetrics,
 };
 
+use crate::FailedStepEffects;
+
 /// Why a group driver could not complete a step.
 ///
 /// This kind answers **permanence, and nothing else**: may this group be
@@ -129,4 +131,13 @@ pub trait GroupDriver<G>: fmt::Debug {
     /// Reading metrics does not step the group or acknowledge any pending
     /// output.
     fn metrics(&self) -> RaftGroupMetrics<G>;
+
+    /// Drains effects the driver retained after returning a step error.
+    ///
+    /// An adapter that retains effects should take them from its underlying
+    /// group here so the caller can route them once, including after retirement.
+    /// Drivers that retain no effects can use the default empty drain.
+    fn drain_failed_step_effects(&mut self) -> FailedStepEffects<G, Vec<u8>> {
+        FailedStepEffects::default()
+    }
 }

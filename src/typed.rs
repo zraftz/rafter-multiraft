@@ -23,10 +23,9 @@ use crate::{
     validate,
 };
 
-mod effects;
 mod step;
 
-pub use effects::FailedStepEffects;
+pub use crate::FailedStepEffects;
 
 /// Typed driver surface for groups that share command and result types.
 pub trait TypedGroupDriver<G>: Debug {
@@ -66,7 +65,7 @@ impl<G, A, R> TypedGroupDriver<G> for RaftGroup<G, A, R>
 where
     G: Clone + Ord + Debug + Send + Sync + 'static,
     A: ReplicatedStateMachine + Debug,
-    A::CommandResult: Clone,
+    A::CommandResult: Clone + Debug,
     R: PersistedRaftRuntime + Debug,
 {
     type Command = A::Command;

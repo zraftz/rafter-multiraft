@@ -1,4 +1,4 @@
-//! Application effects retained when a typed group step fails.
+//! Application effects retained when a group step fails.
 
 use rafter_app::{group::PoisonedWaiters, membership::MembershipEvent, proposal::ProposalEvent};
 

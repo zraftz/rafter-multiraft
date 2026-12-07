@@ -67,9 +67,7 @@ where
                 group_id: group_id.clone(),
             })?;
         let effects = driver.drain_failed_step_effects();
-        for event in &effects.membership_events {
-            validate::membership_event_group(group_id, event)?;
-        }
+        validate::membership_events_group(group_id, &effects.membership_events)?;
         Ok(effects)
     }
 

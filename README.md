@@ -12,10 +12,11 @@ and read barriers.
   ready-group turns, bounded queues, per-group quotas, and explicit completion
   accounting.
 
-Route each group's reports in order. After a failed manual typed step, use
-`drain_failed_step_effects` to retrieve retained proposal events, membership
-events, and poisoned waiters. Managed typed dispatches carry those effects
-with their reports.
+Route each group's reports in order. After a driver error, either manual host
+can use `drain_failed_step_effects` to retrieve retained proposal events,
+membership events, and poisoned waiters. Byte-oriented adapters provide this
+drain through `GroupDriver`. Managed typed dispatches carry these effects in
+their item outcomes.
 
 The embedding owns networking, storage, clocks, worker execution, group
 placement, and lifecycle policy. Use exact Git revisions for this crate and its Rafter dependencies

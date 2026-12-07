@@ -53,6 +53,7 @@
 
 /// Driver traits implemented by many-group group adapters.
 pub mod driver;
+mod effects;
 /// Error types returned by many-group hosts.
 pub mod error;
 /// Untyped many-group host over encoded command/result boundaries.
@@ -68,11 +69,12 @@ pub mod typed;
 mod validate;
 
 pub use driver::{DriverError, DriverErrorKind, GroupDriver};
+pub use effects::FailedStepEffects;
 pub use error::{MultiRaftError, MultiRaftErrorKind, OpenGroupRejected};
 pub use host::MultiRaftHost;
 pub use metrics::MultiRaftMetrics;
 pub use pass::{GroupOutcome, TickPass};
-pub use typed::{FailedStepEffects, TypedGroupDriver, TypedMultiRaftHost};
+pub use typed::{TypedGroupDriver, TypedMultiRaftHost};
 
 /// Re-exported rather than redeclared: a caller must be able to compare the
 /// cause it receives here with the one `rafter-app` produced, so there can be
