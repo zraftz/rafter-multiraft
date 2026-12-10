@@ -11,13 +11,13 @@ keywords = ["raft", "consensus", "multiraft", "sharding", "replication"]
 categories = ["algorithms", "concurrency", "database-implementations"]
 
 [dependencies]
-rafter-app = { git = "https://github.com/zraftz/rafter-app.git", rev = "8025da8dddef2eb8e4388b12e41d5e0bbadd9495" }
-rafter-runtime-api = { git = "https://github.com/zraftz/rafter-runtime.git", rev = "21c1e85e47a8fc288365c5e0c475ee16daa73d17" }
+rafter-app = { git = "https://github.com/zraftz/rafter-app.git", rev = "a960e8544f0b2a33ec555c17263256d9e12a7fb1" }
+rafter-runtime-api = { git = "https://github.com/zraftz/rafter-runtime.git", rev = "23f27a3da0c7a5b53dd420148b124c2ba9c0ca60" }
 
 [dev-dependencies]
 rafter = { git = "https://github.com/zraftz/rafter.git", rev = "e6aa7588d1c2570b13a7a555ca9e86292d2909d0" }
-rafter-runtime = { git = "https://github.com/zraftz/rafter-runtime.git", rev = "21c1e85e47a8fc288365c5e0c475ee16daa73d17" }
-rafter-storage = { git = "https://github.com/zraftz/rafter-runtime.git", rev = "21c1e85e47a8fc288365c5e0c475ee16daa73d17" }
+rafter-runtime = { git = "https://github.com/zraftz/rafter-runtime.git", rev = "23f27a3da0c7a5b53dd420148b124c2ba9c0ca60" }
+rafter-storage = { git = "https://github.com/zraftz/rafter-runtime.git", rev = "23f27a3da0c7a5b53dd420148b124c2ba9c0ca60" }
 
 [lints.rust]
 unsafe_code = "forbid"
