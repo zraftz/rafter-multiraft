@@ -101,10 +101,7 @@ where
         &mut self,
         group_id: &G,
     ) -> Result<Vec<FailedQueuedItem<T>>, GroupStateError<G>> {
-        let group = self
-            .groups
-            .get_mut(group_id)
-            .ok_or_else(|| GroupStateError::UnknownGroup(group_id.clone()))?;
+        let group = self.registered_group_mut(group_id)?;
         let mut failed = Vec::with_capacity(group.len());
         while let Some(item) = group.pop() {
             failed.push(FailedQueuedItem {
@@ -129,10 +126,7 @@ where
         group_id: &G,
         available: bool,
     ) -> Result<(), GroupStateError<G>> {
-        let group = self
-            .groups
-            .get_mut(group_id)
-            .ok_or_else(|| GroupStateError::UnknownGroup(group_id.clone()))?;
+        let group = self.registered_group_mut(group_id)?;
         group.available = available;
         self.refresh_ready(group_id);
         Ok(())
@@ -191,5 +185,14 @@ where
             group_queue_depth,
             global_queue_depth: self.queued,
         })
+    }
+
+    fn registered_group_mut(
+        &mut self,
+        group_id: &G,
+    ) -> Result<&mut GroupQueue<T>, GroupStateError<G>> {
+        self.groups
+            .get_mut(group_id)
+            .ok_or_else(|| GroupStateError::UnknownGroup(group_id.clone()))
     }
 }
