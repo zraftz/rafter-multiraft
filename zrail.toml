@@ -103,8 +103,3 @@ reason = "Inherited typed-host scenario suite held at its current size."
 rule = "rust.file-size"
 target = "tests/audit_adversarial.rs"
 reason = "Inherited adversarial scenario suite held at its current size."
-
-[[ratchet]]
-rule = "rust.file-size"
-target = "tests/managed_scheduler.rs"
-reason = "Inherited scheduler scenario suite held at its current size."

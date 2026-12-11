@@ -193,25 +193,24 @@ where
             let work_id = item.work_id;
             let class = item.class;
             let result = self.manual.step_group(&group_id, item.payload);
-            let disposition = match &result {
-                Ok(_) => WorkDisposition::Serviced(work_id),
-                Err(error) => {
-                    if matches!(
-                        error,
-                        MultiRaftError::Driver {
-                            kind: DriverErrorKind::Poisoned,
-                            ..
-                        }
-                    ) {
-                        poisoned = true;
-                    }
-                    WorkDisposition::Failed(work_id)
+            let (disposition, failed_step_effects) = match &result {
+                Ok(_) => (
+                    WorkDisposition::Serviced(work_id),
+                    Ok(FailedStepEffects::default()),
+                ),
+                Err(MultiRaftError::Driver { kind, .. }) => {
+                    poisoned |= *kind == DriverErrorKind::Poisoned;
+                    (
+                        WorkDisposition::Failed(work_id),
+                        self.manual.drain_failed_step_effects(&group_id),
+                    )
                 }
-            };
-            let failed_step_effects = if matches!(&result, Err(MultiRaftError::Driver { .. })) {
-                self.manual.drain_failed_step_effects(&group_id)
-            } else {
-                Ok(FailedStepEffects::default())
+                // A host rejection is not a failed driver step. Do not drain
+                // effects that may belong to a different item.
+                Err(_) => (
+                    WorkDisposition::Failed(work_id),
+                    Ok(FailedStepEffects::default()),
+                ),
             };
             dispositions.push(disposition);
             outcomes.push(ManagedItemOutcome {
